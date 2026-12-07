@@ -60,6 +60,9 @@ command/
 ### --- END OF COMMENT --- ###
 ### --------------------------------------------------------------------------------------------------------- ###
 
+# patch
+*.patch
+
 # temparory files
 [Tt]mp/
 [Tt]emp/
@@ -112,8 +115,8 @@ ai-rule.md
 
 # packaging file tool
 ## repomix
-.repomix
-**/.repomix
+.repomixignore
+/.repomixignore
 
 # (On Windows) system configuration files
 *.ini
