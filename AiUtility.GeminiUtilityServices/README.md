@@ -209,3 +209,7 @@ and convert `ReadyOnlyMemory<byte>` instance to `string` (and vice versa).
 ## 7.9.0-preview-1.0.0
 ### Fixed
 + Fix `#20`
+
+## 8.0.0-preview-1.0.0
+### Update
++ Fix #22

@@ -67,3 +67,7 @@ Utility base class of API of AI model.
 ### Update
 + No update
 
+## 6.0.0-preview-1.0.0
+### Update
++ Fix #22
+

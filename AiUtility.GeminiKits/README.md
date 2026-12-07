@@ -71,3 +71,7 @@
 ## 5.6.0-preview-1.0.0
 ### Fix
 + fix `#12`
+
+## 6.0.0-preview-1.0.0
+### Update
++ No update
