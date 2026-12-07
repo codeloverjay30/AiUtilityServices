@@ -53,8 +53,8 @@ namespace AiUtility.GeminiUtilityServices.Tests
             //_mockSemaphore = new Mock<SemaphoreSlim>(1 , 1);
             //_mockSemaphoreService.Setup(x => x.NormalTaskSemaphore).Returns(_mockSemaphore.Object);
             _mockSemaphoreService.Setup(x => x.LockWithTimeoutValueAsync(
-                It.IsAny<CancellationToken>() ,
-                It.IsAny<TimeSpan>() ,
+                It.IsAny<CancellationToken>(),
+                It.IsAny<TimeSpan>(),
                 It.IsAny<bool>()
             ))
             .ReturnsAsync(new Mock<IDisposable>().Object);
@@ -81,7 +81,7 @@ namespace AiUtility.GeminiUtilityServices.Tests
         )
         {
             // 利用您已有的 JSON 序列化設定，產生漂亮的多行 JSON 字串
-            string jsonDetail = JsonSerializer.Serialize(results.StatusList , _options);
+            string jsonDetail = JsonSerializer.Serialize(results.StatusList, _options);
 
             throw new Xunit.Sdk.XunitException(
                 $"{Environment.NewLine}斷言失敗！未能在結果清單中找到預期字串。" +
@@ -93,9 +93,9 @@ namespace AiUtility.GeminiUtilityServices.Tests
             string expectedText
         )
         {
-            if(!results.StatusList.Any(r => r.Result?.Contains(expectedText) == true))
+            if (!results.StatusList.Any(r => r.Result?.Contains(expectedText) == true))
             {
-                ThrowException(results , expectedText);
+                ThrowException(results, expectedText);
             }
         }
         private void AssertJsonSerializedErrorMessage(
@@ -103,9 +103,9 @@ namespace AiUtility.GeminiUtilityServices.Tests
             string expectedText
         )
         {
-            if(results.IsAllSuccess || !results.StatusList.Any(r => r.ErrorMessage?.Contains(expectedText) == true))
+            if (results.IsAllSuccess || !results.StatusList.Any(r => r.ErrorMessage?.Contains(expectedText) == true))
             {
-                ThrowException(results , expectedText);
+                ThrowException(results, expectedText);
             }
         }
 
@@ -118,9 +118,9 @@ namespace AiUtility.GeminiUtilityServices.Tests
             var request = new GeminiGenerateRequest();
             var userTask = "同時幫我打開燈並調低空調".AsMemory();
 
-            string [ ] input = { "{\"temp\":\"24\"" };
+            string[] input = { "{\"temp\":\"24\"" };
             string jsonString = JsonSerializer.Serialize(input);
-            using(JsonDocument doc = JsonDocument.Parse(jsonString))
+            using (JsonDocument doc = JsonDocument.Parse(jsonString))
             {
                 JsonElement root = doc.RootElement.Clone();
                 // 1. 模擬第一輪回傳：包含兩個 Function Calls (燈、空調)
@@ -178,9 +178,9 @@ namespace AiUtility.GeminiUtilityServices.Tests
 
                 // 設定 Mock 序列
                 _mockConversationManager.SetupSequence(x => x.SendMessageAsync(
-                    It.IsAny<GeminiGenerateRequest>() ,
+                    It.IsAny<GeminiGenerateRequest>(),
                     It.IsAny<ReadOnlyMemory<char>>(),
-                    It.IsAny<AiExecutionSettings>() ,
+                    It.IsAny<AiExecutionSettings>(),
                     It.IsAny<CancellationToken>()
 
                 ))
@@ -188,17 +188,17 @@ namespace AiUtility.GeminiUtilityServices.Tests
                     .ReturnsAsync(finalResponse);
 
                 _mockToolExecutor.Setup(x => x.ExecuteAsync(
-                    It.IsAny<string>() ,
-                    It.IsAny<IDictionary<string , object>>(),
+                    It.IsAny<string>(),
+                    It.IsAny<IDictionary<string, object>>(),
                     It.IsAny<CancellationToken>()
                 ))
                     .ReturnsAsync(new { status = "success" });
 
                 var manager = new GeminiSessionManager(
-                    _mockLoggerFactory.Object ,
-                    _mockConversationManager.Object ,
-                    _mockToolService.Object ,
-                    _mockToolExecutor.Object ,
+                    _mockLoggerFactory.Object,
+                    _mockConversationManager.Object,
+                    _mockToolService.Object,
+                    _mockToolExecutor.Object,
                     _mockSemaphoreService.Object
                 );
 
@@ -210,31 +210,31 @@ namespace AiUtility.GeminiUtilityServices.Tests
                 );
 
                 // Assert
-                PrintResults( results );
+                PrintResults(results);
                 Assert.NotEmpty(results.StatusList);
                 // 驗證是否回傳了最終文字
                 // Assert.Contains(results.StatusList , r => r.Result.Contains("好的，燈已打開，空調已調至24度。"));
-                AssertJsonSerializedResults(results , "好的，燈已打開，空調已調至24度。");
+                AssertJsonSerializedResults(results, "好的，燈已打開，空調已調至24度。");
 
                 // 驗證是否正確呼叫了兩次 SendMessageAsync (一次 userTask, 一次 function 結果)
                 _mockConversationManager.Verify(x => x.SendMessageAsync(
-                    It.IsAny<GeminiGenerateRequest>() ,
-                    It.IsAny<ReadOnlyMemory<char>>() ,
-                    It.IsAny<AiExecutionSettings>() ,
+                    It.IsAny<GeminiGenerateRequest>(),
+                    It.IsAny<ReadOnlyMemory<char>>(),
+                    It.IsAny<AiExecutionSettings>(),
                     It.IsAny<CancellationToken>()
-                ) , Times.Exactly(2));
+                ), Times.Exactly(2));
 
                 // 驗證工具是否都被執行了
                 _mockToolExecutor.Verify(x => x.ExecuteAsync(
-                    "TurnOnLight" ,
-                    It.IsAny<IDictionary<string , object>>(),
+                    "TurnOnLight",
+                    It.IsAny<IDictionary<string, object>>(),
                     It.IsAny<CancellationToken>()
-                ) , Times.Once);
+                ), Times.Once);
                 _mockToolExecutor.Verify(x => x.ExecuteAsync(
-                    "SetTemperature" ,
-                    It.IsAny<IDictionary<string , object>>(),
+                    "SetTemperature",
+                    It.IsAny<IDictionary<string, object>>(),
                     It.IsAny<CancellationToken>()
-                ) , Times.Once);
+                ), Times.Once);
             }
         }
 
@@ -265,7 +265,7 @@ namespace AiUtility.GeminiUtilityServices.Tests
             };
 
             _mockConversationManager.Setup(x => x.SendMessageAsync(
-                It.IsAny<GeminiGenerateRequest>() ,
+                It.IsAny<GeminiGenerateRequest>(),
                 It.IsAny<ReadOnlyMemory<char>>(),
                 It.IsAny<AiExecutionSettings>(),
                 It.IsAny<CancellationToken>()
@@ -273,34 +273,34 @@ namespace AiUtility.GeminiUtilityServices.Tests
                 .ReturnsAsync(loopResponse);
 
             _mockToolExecutor.Setup(x => x.ExecuteAsync(
-                It.IsAny<string>() ,
-                It.IsAny<Dictionary<string , object>>(),
+                It.IsAny<string>(),
+                It.IsAny<Dictionary<string, object>>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ReturnsAsync(new { status = "processing" }); // [cite1.1]
 
             var manager = new GeminiSessionManager(
-                _mockLoggerFactory.Object ,
-                _mockConversationManager.Object ,
-                _mockToolService.Object ,
-                _mockToolExecutor.Object ,
+                _mockLoggerFactory.Object,
+                _mockConversationManager.Object,
+                _mockToolService.Object,
+                _mockToolExecutor.Object,
                 _mockSemaphoreService.Object
             );
 
             // Act
-            var results = await manager.ExecuteWithToolSupportAsync<WorkflowProgress>(request , "一直跑".AsMemory(), new AiExecutionSettings());
+            var results = await manager.ExecuteWithToolSupportAsync<WorkflowProgress>(request, "一直跑".AsMemory(), new AiExecutionSettings());
             PrintResults(results);
             // Assert
             Assert.NotEmpty(results.StatusList);
 
-            AssertJsonSerializedResults(results , "processing"); // 檢查是否包含回傳結果 (設定於[cite1.1])
+            AssertJsonSerializedResults(results, "processing"); // 檢查是否包含回傳結果 (設定於[cite1.1])
 
             // 驗證是否呼叫了 11 次 SendMessage (1 次初次 + 10 次 Loop)
             _mockConversationManager.Verify(x => x.SendMessageAsync(
-                It.IsAny<GeminiGenerateRequest>() ,
+                It.IsAny<GeminiGenerateRequest>(),
                 It.IsAny<ReadOnlyMemory<char>>(),
                 It.IsAny<AiExecutionSettings>()
-            ) , Times.AtLeast(10));
+            ), Times.AtLeast(10));
         }
 
         [Fact]
@@ -340,8 +340,8 @@ namespace AiUtility.GeminiUtilityServices.Tests
             };
 
             _mockConversationManager.SetupSequence(x => x.SendMessageAsync(
-                    It.IsAny<GeminiGenerateRequest>() ,
-                    It.IsAny<ReadOnlyMemory<char>>() ,
+                    It.IsAny<GeminiGenerateRequest>(),
+                    It.IsAny<ReadOnlyMemory<char>>(),
                     It.IsAny<AiExecutionSettings>(),
                     It.IsAny<CancellationToken>()
                 ))
@@ -350,30 +350,30 @@ namespace AiUtility.GeminiUtilityServices.Tests
 
             // 模擬 ToolA 成功，ToolB 拋出例外
             _mockToolExecutor.Setup(x => x.ExecuteAsync(
-                "ToolA" ,
-                It.IsAny<Dictionary<string , object>>() ,
+                "ToolA",
+                It.IsAny<Dictionary<string, object>>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ReturnsAsync(new { result = "OK" });
 
             _mockToolExecutor.Setup(x => x.ExecuteAsync(
-                "ToolB" ,
-                It.IsAny<Dictionary<string , object>>() ,
+                "ToolB",
+                It.IsAny<Dictionary<string, object>>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ThrowsAsync(new Exception("設備連線中斷"));
 
             var manager = new GeminiSessionManager(
-                _mockLoggerFactory.Object ,
-                _mockConversationManager.Object ,
-                _mockToolService.Object ,
-                _mockToolExecutor.Object ,
+                _mockLoggerFactory.Object,
+                _mockConversationManager.Object,
+                _mockToolService.Object,
+                _mockToolExecutor.Object,
                 _mockSemaphoreService.Object
             );
 
             // Act
             var results = await manager.ExecuteWithToolSupportAsync<WorkflowProgress>(
-                request ,
+                request,
                 "測試部分失敗".AsMemory(),
                 new AiExecutionSettings()
             );
@@ -387,15 +387,15 @@ namespace AiUtility.GeminiUtilityServices.Tests
 
             Assert.True(toolAStatus.IsSuccess);
             Assert.False(toolBStatus.IsSuccess);
-            Assert.Contains("設備連線中斷" , toolBStatus.ErrorMessage);
+            Assert.Contains("設備連線中斷", toolBStatus.ErrorMessage);
 
             // 驗證是否還是呼叫了兩次 SendMessage (即使有工具失敗，也要把錯誤傳回給 AI)
             _mockConversationManager.Verify(x => x.SendMessageAsync(
-                    It.IsAny<GeminiGenerateRequest>() ,
-                    It.IsAny<ReadOnlyMemory<char>>() ,
+                    It.IsAny<GeminiGenerateRequest>(),
+                    It.IsAny<ReadOnlyMemory<char>>(),
                     It.IsAny<AiExecutionSettings>(),
                     It.IsAny<CancellationToken>()
-                ) ,
+                ),
                 Times.Exactly(2)
             );
         }
@@ -408,25 +408,25 @@ namespace AiUtility.GeminiUtilityServices.Tests
             var request = new GeminiGenerateRequest();
 
             _mockConversationManager.Setup(x => x.SendMessageAsync(
-                It.IsAny<GeminiGenerateRequest>() ,
-                It.IsAny<ReadOnlyMemory<char>>() ,
-                It.IsAny<AiExecutionSettings>() ,
+                It.IsAny<GeminiGenerateRequest>(),
+                It.IsAny<ReadOnlyMemory<char>>(),
+                It.IsAny<AiExecutionSettings>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ThrowsAsync(new OperationCanceledException(cts.Token)); // 直接模擬拋出
 
             var manager = new GeminiSessionManager(
-                _mockLoggerFactory.Object ,
-                _mockConversationManager.Object ,
-                _mockToolService.Object ,
-                _mockToolExecutor.Object ,
+                _mockLoggerFactory.Object,
+                _mockConversationManager.Object,
+                _mockToolService.Object,
+                _mockToolExecutor.Object,
                 _mockSemaphoreService.Object
             );
 
             // Act & Assert
             var task = manager.ExecuteWithToolSupportAsync<WorkflowProgress>(
-                request ,
-                "取消測試".AsMemory() ,
+                request,
+                "取消測試".AsMemory(),
                 new AiExecutionSettings(),
                 cts.Token
             );
@@ -459,9 +459,9 @@ namespace AiUtility.GeminiUtilityServices.Tests
             };
 
             _mockConversationManager.SetupSequence(x => x.SendMessageAsync(
-                It.IsAny<GeminiGenerateRequest>() ,
-                It.IsAny<ReadOnlyMemory<char>>() ,
-                It.IsAny<AiExecutionSettings>() ,
+                It.IsAny<GeminiGenerateRequest>(),
+                It.IsAny<ReadOnlyMemory<char>>(),
+                It.IsAny<AiExecutionSettings>(),
                 It.IsAny<CancellationToken>()
              ))
                 .ReturnsAsync(mixedResponse)
@@ -481,37 +481,37 @@ namespace AiUtility.GeminiUtilityServices.Tests
                     });
 
             _mockToolExecutor.Setup(x => x.ExecuteAsync(
-                "SuccessTool" ,
-                It.IsAny<Dictionary<string , object>>() ,
+                "SuccessTool",
+                It.IsAny<Dictionary<string, object>>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ReturnsAsync(new { status = "ok" });
 
             _mockToolExecutor.Setup(x => x.ExecuteAsync(
-                "FailTool" ,
-                It.IsAny<Dictionary<string , object>>() ,
+                "FailTool",
+                It.IsAny<Dictionary<string, object>>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ThrowsAsync(new Exception("Device Offline"));
 
             var manager = new GeminiSessionManager(
-                _mockLoggerFactory.Object ,
-                _mockConversationManager.Object ,
-                _mockToolService.Object ,
-                _mockToolExecutor.Object ,
+                _mockLoggerFactory.Object,
+                _mockConversationManager.Object,
+                _mockToolService.Object,
+                _mockToolExecutor.Object,
                 _mockSemaphoreService.Object
             );
 
             // Act
             var results = await manager.ExecuteWithToolSupportAsync<WorkflowProgress>(
-                request ,
+                request,
                 "並行測試".AsMemory(),
                 new AiExecutionSettings()
             );
 
             // Assert
-            Assert.Contains(results.StatusList , r => r.IsSuccess && r.DataSource.Contains("SuccessTool"));
-            Assert.Contains(results.StatusList , r => !r.IsSuccess && r.DataSource.Contains("FailTool"));
+            Assert.Contains(results.StatusList, r => r.IsSuccess && r.DataSource.Contains("SuccessTool"));
+            Assert.Contains(results.StatusList, r => !r.IsSuccess && r.DataSource.Contains("FailTool"));
         }
 
         [Fact]
@@ -661,8 +661,8 @@ namespace AiUtility.GeminiUtilityServices.Tests
             var request = new GeminiGenerateRequest();
             var settings = new AiExecutionSettings
             {
-                MaxSteps = 3 ,
-                Metadata = new Dictionary<string , string> { { "DeviceId" , "Pixel_7_Pro" } }
+                MaxSteps = 3,
+                Metadata = new Dictionary<string, string> { { "DeviceId", "Pixel_7_Pro" } }
             };
 
             // ------------------ 確保執行緒安全
@@ -670,9 +670,9 @@ namespace AiUtility.GeminiUtilityServices.Tests
             var progressMock = new Progress<WorkflowProgress>(p => reportedProgress.Add(p));
 
             _mockConversationManager.Setup(x => x.SendMessageAsync(
-                It.IsAny<GeminiGenerateRequest>() ,
-                It.IsAny<string>() ,
-                It.IsAny<AiExecutionSettings>() ,
+                It.IsAny<GeminiGenerateRequest>(),
+                It.IsAny<string>(),
+                It.IsAny<AiExecutionSettings>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ReturnsAsync(new GeminiResponse
@@ -693,19 +693,19 @@ namespace AiUtility.GeminiUtilityServices.Tests
                 }
             );
 
-            var manager = new GeminiSessionManager(_mockLoggerFactory.Object , _mockConversationManager.Object , _mockToolService.Object , _mockToolExecutor.Object , _mockSemaphoreService.Object);
+            var manager = new GeminiSessionManager(_mockLoggerFactory.Object, _mockConversationManager.Object, _mockToolService.Object, _mockToolExecutor.Object, _mockSemaphoreService.Object);
 
             // Act
             await manager.ExecuteWithToolSupportAsync(
-                request , 
-                "Task".AsMemory() , 
-                settings , 
-                CancellationToken.None , 
+                request,
+                "Task".AsMemory(),
+                settings,
+                CancellationToken.None,
                 progressMock
             );
 
             // Assert
-            Assert.All(reportedProgress , p => Assert.Equal(3 , p.MaxSteps));
+            Assert.All(reportedProgress, p => Assert.Equal(3, p.MaxSteps));
             // 這裡如果你在 WorkflowProgress 有定義 Metadata 欄位則可驗證
         }
 
@@ -740,9 +740,9 @@ namespace AiUtility.GeminiUtilityServices.Tests
             };
 
             _mockConversationManager.SetupSequence(x => x.SendMessageAsync(
-                It.IsAny<GeminiGenerateRequest>() ,
-                It.IsAny<ReadOnlyMemory<char>>() ,
-                It.IsAny<AiExecutionSettings>() ,
+                It.IsAny<GeminiGenerateRequest>(),
+                It.IsAny<ReadOnlyMemory<char>>(),
+                It.IsAny<AiExecutionSettings>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ReturnsAsync(multiToolResponse)
@@ -767,32 +767,32 @@ namespace AiUtility.GeminiUtilityServices.Tests
 
             var callOrder = new List<string>();
             _mockToolExecutor.Setup(x => x.ExecuteAsync(
-                It.IsAny<string>() ,
-                It.IsAny<IDictionary<string , object>>() ,
+                It.IsAny<string>(),
+                It.IsAny<IDictionary<string, object>>(),
                 It.IsAny<CancellationToken>()
              ))
-                .Callback<string , IDictionary<string , object> , CancellationToken>((name , args , ct) => callOrder.Add(name))
+                .Callback<string, IDictionary<string, object>, CancellationToken>((name, args, ct) => callOrder.Add(name))
                 .ReturnsAsync(new { status = "ok" });
 
             var manager = new GeminiSessionManager(
-                _mockLoggerFactory.Object ,
-                _mockConversationManager.Object ,
-                _mockToolService.Object ,
-                _mockToolExecutor.Object ,
+                _mockLoggerFactory.Object,
+                _mockConversationManager.Object,
+                _mockToolService.Object,
+                _mockToolExecutor.Object,
                 _mockSemaphoreService.Object
             );
 
             // Act
             await manager.ExecuteWithToolSupportAsync<WorkflowProgress>(
-                request ,
-                "Sequential Test".AsMemory() ,
+                request,
+                "Sequential Test".AsMemory(),
                 settings
             );
 
             // Assert
-            Assert.Equal(2 , callOrder.Count);
-            Assert.Equal("Step1" , callOrder [ 0 ]);
-            Assert.Equal("Step2" , callOrder [ 1 ]);
+            Assert.Equal(2, callOrder.Count);
+            Assert.Equal("Step1", callOrder[0]);
+            Assert.Equal("Step2", callOrder[1]);
         }
 
         /// <summary>
@@ -807,7 +807,7 @@ namespace AiUtility.GeminiUtilityServices.Tests
             var deviceId = "Pixel_7_Pro";
             var settings = new AiExecutionSettings
             {
-                Metadata = new Dictionary<string , string> { { "DeviceId" , deviceId } }
+                Metadata = new Dictionary<string, string> { { "DeviceId", deviceId } }
             };
 
             // ------------------ 確保執行緒安全
@@ -832,33 +832,33 @@ namespace AiUtility.GeminiUtilityServices.Tests
 
             // 模擬 AI 直接回傳文字結束任務
             _mockConversationManager.Setup(x => x.SendMessageAsync(
-                It.IsAny<GeminiGenerateRequest>() ,
-                It.IsAny<string>() ,
-                It.IsAny<AiExecutionSettings>() ,
+                It.IsAny<GeminiGenerateRequest>(),
+                It.IsAny<string>(),
+                It.IsAny<AiExecutionSettings>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ReturnsAsync(mockResponse)
                 .Callback(() => Thread.Sleep(1000));
 
             var manager = new GeminiSessionManager(
-                _mockLoggerFactory.Object ,
-                _mockConversationManager.Object ,
-                _mockToolService.Object ,
-                _mockToolExecutor.Object ,
+                _mockLoggerFactory.Object,
+                _mockConversationManager.Object,
+                _mockToolService.Object,
+                _mockToolExecutor.Object,
                 _mockSemaphoreService.Object
             );
 
             // Act
             await manager.ExecuteWithToolSupportAsync(
-                request , 
-                "Task".AsMemory() , 
-                settings , 
-                CancellationToken.None , 
+                request,
+                "Task".AsMemory(),
+                settings,
+                CancellationToken.None,
                 progressMock
             );
 
             // Assert
-            Assert.All(reportedProgress , p => Assert.Equal(deviceId , p.Metadata [ "DeviceId" ])); // 驗證 Metadata 是否成功透傳
+            Assert.All(reportedProgress, p => Assert.Equal(deviceId, p.Metadata["DeviceId"])); // 驗證 Metadata 是否成功透傳
         }
 
         /// <summary>
@@ -871,7 +871,7 @@ namespace AiUtility.GeminiUtilityServices.Tests
             // Arrange
             var request = new GeminiGenerateRequest();
             var settings = new AiExecutionSettings { MaxSteps = 2 };
-            settings.Metadata.Add("DeviceId" , "Emulator_5554");
+            settings.Metadata.Add("DeviceId", "Emulator_5554");
 
             // 模擬 AI 回傳文字
             var response = new GeminiResponse
@@ -889,27 +889,28 @@ namespace AiUtility.GeminiUtilityServices.Tests
             };
 
             _mockConversationManager.Setup(x => x.SendMessageAsync(
-                It.IsAny<GeminiGenerateRequest>() ,
-                It.IsAny<string>() ,
-                It.IsAny<AiExecutionSettings>() ,
+                It.IsAny<GeminiGenerateRequest>(),
+                It.IsAny<string>(),
+                It.IsAny<AiExecutionSettings>(),
                 It.IsAny<CancellationToken>()
             ))
                 .ReturnsAsync(response);
 
-            var manager = new GeminiSessionManager(_mockLoggerFactory.Object , _mockConversationManager.Object , _mockToolService.Object , _mockToolExecutor.Object , _mockSemaphoreService.Object);
+            var manager = new GeminiSessionManager(_mockLoggerFactory.Object, _mockConversationManager.Object, _mockToolService.Object, _mockToolExecutor.Object, _mockSemaphoreService.Object);
 
             // Act
             var results = await manager.ExecuteWithToolSupportAsync<WorkflowProgress>(
-                request , 
-                "Test Task".AsMemory() , 
+                request,
+                "Test Task".AsMemory(),
                 settings
             );
 
             // Assert
             // 驗證產出的 StatusJsonModel 是否包含初始傳入的 Metadata
-            Assert.All(results.StatusList , s => {
+            Assert.All(results.StatusList, s =>
+            {
                 Assert.True(s.Metadata.ContainsKey("DeviceId"));
-                Assert.Equal("Emulator_5554" , s.Metadata [ "DeviceId" ]);
+                Assert.Equal("Emulator_5554", s.Metadata["DeviceId"]);
             });
         }
 
@@ -1124,6 +1125,118 @@ namespace AiUtility.GeminiUtilityServices.Tests
                     It.IsAny<AiExecutionSettings>(),
                     It.IsAny<CancellationToken>()),
                 Times.Never);
+        }
+
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(true, true)]
+        public async Task ExecuteWithToolSupportAsync_ReproducesWaitAfterVerifiedClick(
+            bool stopAfterVerifiedClick,
+            bool waitInSameBatch)
+        {
+            static GeminiResponse Reply(params GeminiPart[] parts) => new()
+            {
+                Candidates = new List<GeminiCandidate>
+                {
+                    new()
+                    {
+                        Content = new GeminiMessage
+                        {
+                            Parts = new List<GeminiPart>(parts)
+                        }
+                    }
+                }
+            };
+
+            var click = new GeminiPart { FunctionCall = new GeminiFunctionCall { Name = "Click" } };
+            var wait = new GeminiPart
+            {
+                FunctionCall = new GeminiFunctionCall
+                {
+                    Name = "Wait",
+                    Args = new()
+                    {
+                        ["milliseconds"] = System.Text.Json.JsonSerializer.SerializeToElement(1000)
+                    }
+                }
+            };
+
+            var responses = _mockConversationManager.SetupSequence(x => x.SendMessageAsync(
+                It.IsAny<GeminiGenerateRequest>(),
+                It.IsAny<ReadOnlyMemory<char>>(),
+                It.IsAny<AiExecutionSettings>(),
+                It.IsAny<CancellationToken>()));
+
+            if (waitInSameBatch)
+                responses.ReturnsAsync(Reply(click, wait));
+            else
+                responses.ReturnsAsync(Reply(click)).ReturnsAsync(Reply(wait));
+
+            responses.ReturnsAsync(Reply(new GeminiPart { Text = "已進入隨心錦囊" }));
+
+            var calls = new List<string>();
+            _mockToolExecutor.Setup(x => x.ExecuteAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<IDictionary<string, object>>(),
+                    It.IsAny<CancellationToken>()))
+                .Callback<string, IDictionary<string, object>, CancellationToken>(
+                    (name, _, _) => calls.Add(name))
+                .ReturnsAsync((string name, IDictionary<string, object> _, CancellationToken _) =>
+                    name == "Click"
+                        ? (object)new
+                        {
+                            DispatchAttempts = 1,
+                            ClickStatus = "DispatchCompleted",
+                            DestinationVerified = true
+                        }
+                        : new { success = true });
+
+            var manager = new GeminiSessionManager(
+                _mockLoggerFactory.Object,
+                _mockConversationManager.Object,
+                _mockToolService.Object,
+                _mockToolExecutor.Object,
+                _mockSemaphoreService.Object);
+
+            const string finalMessage = "已進入隨心錦囊";
+            var settings = new AiExecutionSettings { ForceSequentialToolExecution = !waitInSameBatch };
+
+            if (stopAfterVerifiedClick)
+            {
+                settings.CompleteAfterTool = (name, resultJson) =>
+                {
+                    if (name != "Click")
+                        return null;
+
+                    using var result = System.Text.Json.JsonDocument.Parse(resultJson);
+                    return result.RootElement.TryGetProperty("DestinationVerified", out var verified)
+                        && verified.ValueKind == System.Text.Json.JsonValueKind.True
+                        ? finalMessage
+                        : null;
+                };
+            }
+
+            var result = await manager.ExecuteWithToolSupportAsync<WorkflowProgress>(
+                new GeminiGenerateRequest(),
+                "確認進入隨心錦囊後停止".AsMemory(),
+                settings);
+
+            var expectedCalls = stopAfterVerifiedClick
+                ? new[] { "Click" }
+                : new[] { "Click", "Wait" };
+
+            calls.Should().Equal(expectedCalls);
+
+            _mockConversationManager.Verify(x => x.SendMessageAsync(
+                    It.IsAny<GeminiGenerateRequest>(),
+                    It.IsAny<ReadOnlyMemory<char>>(),
+                    It.IsAny<AiExecutionSettings>(),
+                    It.IsAny<CancellationToken>()),
+                stopAfterVerifiedClick ? Times.Once() : Times.Exactly(3));
+
+            result.StatusList.Should().Contain(status =>
+                status.IsSuccess && object.Equals(status.Result, finalMessage));
         }
     }
 }
