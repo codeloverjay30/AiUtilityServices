@@ -391,6 +391,8 @@ namespace AiUtility.GeminiUtilityServices.Services
                         functionCalls.Count,
                         hasText);
 
+                    string? completionMessage = null;
+
                     // 檢查是否為 FunctionCall (AI 要求執行工具)
                     if (functionCalls.Count > 0)
                     {
@@ -405,7 +407,7 @@ namespace AiUtility.GeminiUtilityServices.Services
                         var responseParts = new List<GeminiPart>();
 
                         // 判斷是否要分別執行FunctionCall
-                        if (settings.ForceSequentialToolExecution)
+                        if (settings.ForceSequentialToolExecution || settings.CompleteAfterTool is not null)
                         {
                             // 需要分別執行FunctionCall
                             foreach (var call in functionCalls)
@@ -423,6 +425,16 @@ namespace AiUtility.GeminiUtilityServices.Services
 
                                 responseParts.Add(
                                     taskResult.Part);
+
+                                if (taskResult.Status.IsSuccess &&
+                                    taskResult.Status.Result is string resultJson &&
+                                    settings.CompleteAfterTool is { } completeAfterTool)
+                                {
+                                    ct.ThrowIfCancellationRequested();
+                                    completionMessage = completeAfterTool(call.Name, resultJson);
+                                    if (completionMessage is not null)
+                                        break;
+                                }
                             }
                         }
                         else
@@ -447,8 +459,8 @@ namespace AiUtility.GeminiUtilityServices.Services
                             Role = AiApi.GeminiAiStudio.AiSchema.FunctionCall.USER, // "user"
                             Parts = responseParts
                         });
-                        continue;
-
+                        if (completionMessage is null)
+                            continue;
                     }
 
                     var textPart =
@@ -456,7 +468,7 @@ namespace AiUtility.GeminiUtilityServices.Services
                             static part =>
                                 !part.RawText.IsEmpty);
 
-                    if (textPart is not null)
+                    if (completionMessage is not null || textPart is not null)
                     {
                         workflowStatus =
                             WorkflowCompletionStatus.Completed;
@@ -464,11 +476,15 @@ namespace AiUtility.GeminiUtilityServices.Services
                         taskStatus =
                             TaskExecutionStatus.Unknown;
 
-                        request.AddMessage(
-                            candidate.Content);
-
-                        message =
-                            textPart.RawText;
+                            if (completionMessage is not null)
+                            {
+                                message = completionMessage.AsMemory();
+                            }
+                            else
+                            {
+                                request.AddMessage(candidate.Content);
+                                message = textPart!.RawText;
+                            }
 
                         var finalMessage =
                             message.ToString();

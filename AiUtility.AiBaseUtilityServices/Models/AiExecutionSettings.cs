@@ -63,6 +63,14 @@ namespace AiUtility.AiBaseUtilityServices.Models
         /// <remarks>
         /// When it is not specified, the default value is an empty dictionary.
         /// </remarks>
-        public Dictionary<string , string> Metadata { get; set; } = new();
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    
+        /// <summary>
+        /// Receives the tool name and its successful JSON result.
+        /// Return a final message to stop execution, or null to continue.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public Func<string, string, string?>? CompleteAfterTool { get; set; }
+
     }
 }
